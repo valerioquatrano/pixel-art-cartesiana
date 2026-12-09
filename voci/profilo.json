@@ -1,0 +1,10 @@
+{
+ "personaggio": "narratrice",
+ "tipo": "umano",
+ "effetto": "nessuno (voce normale)",
+ "voce_id": "2PSZlCnHW4RWV6TAqFT1",
+ "tono_hz": [
+  90,
+  500
+ ]
+}
