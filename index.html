@@ -37,6 +37,11 @@ const FRASI={
  fortissimo:'Che pesce fortissimo!',
  spiega:['La X scivola via, wheee!','La Y salta, hop, hop!','Insieme trovano ogni quadretto!','Hai dipinto un pesce con i numeri!'],
  bravo:'Bravissimo!',
+ capito:'Hai capito che animale è? Premi qui!',
+ hoCapito:'Ho capito!',
+ quale:'Che animale è? Clicca quello giusto!',
+ nonLui:'Non è lui! Continuiamo a disegnare.',
+ indovinato:'Sì! Hai indovinato: è un pesce!',
  punti:PESCE.map(dettaPunto)
 };
 /* ---------- personaggi: 23 omini diversi, uno per casella (nessun animale) ---------- */
@@ -209,7 +214,7 @@ function disegnaCella(x,y,sc){const scura=SCURE.includes(x+','+y);const px=cella
 function frecciaX(x,y,col){poly([[x,y-12],[x+22,y],[x,y+12]],col,COL.scuro,2.5);rr(x-34,y-5,38,10,3,col,COL.scuro,2);}
 function frecciaY(x,y,col){poly([[x-12,y],[x,y-22],[x+12,y]],col,COL.scuro,2.5);rr(x-5,y,10,38,3,col,COL.scuro,2);}
 function pannello(){
-  if(regalo)return;   // durante il regalo non c'è nessun punto da cercare: niente riquadro vuoto
+  if(regalo||scena==='riempi')return;   // durante il regalo non c'è nessun punto da cercare: niente riquadro vuoto
   const px=740,py=62;rr(px,py,520,150,22,'#fff',COL.scuro,4);
   const T=tgt||ultT;
   if(T){
@@ -246,7 +251,7 @@ function disegnaScena(){
   if(att&&!A&&scena==='gioco'&&!fin){const k=Math.sin(attT*3)*3;if(typeof att==='string')disegnaPortatore({nome:att,x:1000,y:540+k,dir:-1,s:1.5,secchio:true,ruote:0});else omino(att,{x:1000,y:560+k,dir:-1,s:1.9,run:0,moving:false,bucket:true});}
   if(spl){g.save();g.translate(spl.x,spl.y);g.scale(spl.sc,spl.sc);g.globalAlpha=spl.a;const sp=[[0,-26],[8,-8],[26,-14],[14,2],[28,10],[10,12],[14,28],[0,16],[-12,26],[-10,10],[-28,12],[-14,0],[-26,-14],[-8,-8]];poly(sp,null,'#fff',9);poly(sp,COL.rosso,COL.scuro,3);g.restore();}
   /* chi consegna sta davanti ai riquadri: mai tagliato (revisore, 9/12/2026) */
-  numeri();if(!((V||A)&&!tgt))pannello();progresso();fila();
+  numeri();if(!((V||A)&&!tgt))pannello();progresso();fila();pulsanteIndovina();
   if(B&&B.on)secchio(B.x,B.y,B.r,B.k);
   if(A&&A.on)omino(A.spec,A);
   if(V&&V.on)disegnaPortatore(V);
@@ -255,6 +260,7 @@ function disegnaScena(){
     if(puff){const q=puff;g.save();g.globalAlpha=Math.max(0,1-q.t);const r=36+q.t*60;circ(hx-A.dir*40,hy-50-q.t*40,r,'#4ADE80',COL.scuro,4);circ(hx-A.dir*90,hy-80-q.t*50,r*.7,'#86EFAC',COL.scuro,4);g.restore();}
     for(let k=0;k<3;k++){const a=luceT*5+k*2.09;stella(hx+Math.cos(a)*30,hy-30+Math.sin(a)*8,8,'#FDE047');}}
   disegnaRegalo();
+  disegnaScelta();
   didascalia();
 }
 /* ---------- il pesce che si sveglia ---------- */
@@ -281,6 +287,7 @@ function disegnaFinale(){
   pesceSveglio();
   if(fin.scossa>0){g.save();g.globalAlpha=Math.min(1,fin.scossa*1.4);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.restore();}
   if(fin.fr){const k=.9+.1*Math.sin(luceT*3);g.save();g.translate(205,fin.fr===1?600:520);g.scale(2*k,2*k);if(fin.fr===1)frecciaX(0,0,COL.x);else frecciaY(0,0,COL.y);g.restore();}
+  if(passante){const q=passante;if(q.nome==='scimmia')linea(q.x-30*q.s,q.y-190*q.s,q.x-30*q.s-.25*(q.y-190*q.s+20),-20,'#166534',6*q.s);disegnaPortatore(q);}
   if(fin.btn){btnCasa(1136,8,56,44,true);btnRipeti(1072,8,56,44);}
   didascalia();}
 function numeriSemplici(){g.textAlign='center';g.textBaseline='middle';g.font='800 17px system-ui, sans-serif';for(let i=0;i<=16;i++){g.fillStyle=COL.x;g.fillText(String(i),i===0?OX-18:OX+(i-.5)*CS,OY+18);if(i>0){g.fillStyle=COL.y;g.fillText(String(i),OX-19,OY-(i-.5)*CS);}}}
@@ -328,6 +335,45 @@ async function premio(){
   await Promise.all(scelte.map((i,k)=>pausa(k*.12).then(()=>vola(R,i))));
   await Promise.all([detta,pausa(.6)]);
   await tween(.3,p=>{R.via=p;});regalo=null;}
+/* ---------- «Ho capito!»: il bambino prova a indovinare quando vuole, dopo i primi 6 quadretti (Valerio, 9/12/2026: «come fa?») ---------- */
+const IND={x:1138,y:356,w:130,h:130}, TORNA={x:40,y:40,w:110,h:90}, CARTE=['pesce','tartaruga','gatto','coniglio'];
+let scelta=null,daCapire=6,annunciato=false,passante=null;
+const scartati=[];
+const puoIndovinare=()=>scena==='gioco'&&!scelta&&!regalo&&!!tgt&&!band&&!!clicco&&fatte.length>=daCapire;
+function pulsanteIndovina(){if(!puoIndovinare())return;
+  if(!annunciato){annunciato=true;di(FRASI.capito,puoIndovinare);}
+  if(cap&&cap.t===FRASI.capito){g.save();g.globalAlpha=.3+.3*Math.sin(luceT*4);rr(IND.x-9,IND.y-9,IND.w+18,IND.h+18,28,COL.giallo);g.restore();}
+  rr(IND.x,IND.y,IND.w,IND.h,22,COL.giallo,COL.scuro,5);
+  const x=IND.x+65,y=IND.y+46;circ(x,y,24,'#fff',COL.scuro,4);rr(x-11,y+20,22,18,4,'#9CA3AF',COL.scuro,3);
+  for(const a of [-2.6,-1.57,-.54])linea(x+Math.cos(a)*30,y+Math.sin(a)*30,x+Math.cos(a)*40,y+Math.sin(a)*40,COL.scuro,4);
+  g.textAlign='center';g.textBaseline='middle';g.font='900 23px system-ui, sans-serif';g.fillStyle=COL.scuro;g.fillText(FRASI.hoCapito,x,IND.y+108);}
+const cartaZ=i=>{const n=scelta.carte.length,x0=(W-(n*260+(n-1)*20))/2;return{x:x0+i*280,y:270,w:260,h:280};};
+function disegnaScelta(){if(!scelta)return;g.fillStyle='#F4F5E4';g.fillRect(0,0,W,H);
+  rr(520,16,240,226,18,'#fff',COL.scuro,4);   // il disegno fatto finora, in piccolo
+  for(const c of fatte)rr(544+(c.x-1)*12,34+(16-c.y)*12,11,11,2,SCURE.includes(c.x+','+c.y)?COL.scuro:COL.rosso);
+  scelta.carte.forEach((n,i)=>{const z=cartaZ(i);rr(z.x,z.y,z.w,z.h,24,'#fff',COL.scuro,5);
+    if(n==='pesce'){g.save();g.translate(z.x+142,z.y+250);g.scale(1.6,1.6);poly([[-8,-74],[12,-98],[24,-72]],'#E5372D',COL.scuro,3);poly([[-34,-45],[-74,-76],[-74,-14]],'#FB923C',COL.scuro,3);ov(2,-45,46,32,'#FB923C');occhio(26,-54,9);linea(34,-34,48,-36,COL.scuro,3);g.restore();}
+    else disegnaPortatore({nome:n,x:z.x+130,y:z.y+240,dir:1,s:1.35,secchio:false,ruote:0});});
+  rr(TORNA.x,TORNA.y,TORNA.w,TORNA.h,18,'#fff',COL.scuro,4);poly([[62,85],[92,60],[92,74],[128,74],[128,96],[92,96],[92,110]],COL.scuro);}
+function apriScelta(){suono('clic',.6);scelta={carte:mescola(CARTE.filter(n=>!scartati.includes(n)))};di(FRASI.hoCapito);di(FRASI.quale,()=>!!scelta);}
+function cliccaScelta(p){if(dentro(p,TORNA)){suono('clic',.5);scelta=null;return;}
+  const i=scelta.carte.findIndex((n,k)=>dentro(p,cartaZ(k)));if(i<0)return;const n=scelta.carte[i];scelta=null;
+  if(n==='pesce'){indovinato();return;}
+  scartati.push(n);daCapire=fatte.length+4;suono('boing',.7);di(FRASI.nonLui);}
+async function indovinato(){scena='riempi';clicco=null;tgt=null;ultT=null;att=null;freccia=null;errore=null;evidenzia=null;
+  suono('stelle',.8);const detta=di(FRASI.indovinato);
+  const manca=PESCE.map((_,i)=>i).filter(i=>!fatto.has(i));
+  await Promise.all(manca.map((i,k)=>pausa(k*.07).then(()=>{const c=PESCE[i];fatto.add(i);fatte.push({x:c[0],y:c[1],sc:1.9});const cc=fatte[fatte.length-1];if(k%4===0)suono('splash',.35);return tween(.3,q=>{cc.sc=tw(1.9,1,q);});})));
+  await detta;await finale();}
+/* ---------- dopo «Bravissimo!» passa un animale: 10 a rotazione, il primo è la scimmia (Valerio, 9/12/2026) ---------- */
+const SFILATA=['scimmia','elefante','giraffa','canguro','orso','mucca','cane','gatto','coniglio','dinosauro'];
+async function passaAnimale(){let n=0;try{n=+localStorage.getItem('pixelart-sfilata')||0;localStorage.setItem('pixelart-sfilata',n+1);}catch(e){}
+  const nome=SFILATA[n%SFILATA.length],tipo=PORTATORI[nome].tipo,p=passante={nome,x:-220,y:700,dir:1,s:1.8,rot:0,ruote:0,secchio:false};
+  suono(nome,1);pausa(1.8).then(()=>suono(nome,1));
+  await tween(3.6,q=>{p.x=tw(-220,1500,q);
+    if(nome==='scimmia'){p.y=540+Math.sin(q*Math.PI*3)*50;}
+    else{p.y=700-(tipo==='salto'?Math.abs(Math.sin(q*Math.PI*7))*110:Math.abs(Math.sin(q*40))*5);p.ruote=q*46;}});
+  passante=null;}
 /* ---------- partita ---------- */
 /* la casella dopo è lontana dalle ultime due chieste (Valerio, 9/12/2026: «tutte quante vicino»): a caso tra le 3 più lontane */
 const chieste=[];
@@ -404,7 +450,7 @@ async function finale(){
   await di(FRASI.fortissimo);
   suono('aquila',1);tween(.7,p=>{fin.scossa=1-p;});await pausa(.8);
   for(let i=0;i<FRASI.spiega.length;i++){fin.fr=i===0?1:i===1?2:0;await di(FRASI.spiega[i]);}
-  fin.fr=0;await di(FRASI.bravo);fin.btn=true;}
+  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();fin.btn=true;}
 async function partita(){
   scena='gioco';
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
@@ -418,7 +464,7 @@ let ult=performance.now();
 function ciclo(t){
   const dtR=Math.min(.05,(t-ult)/1000);ult=t;const dt=dtR*PC.vel;
   luceT+=dtR;tmr+=dt;attT+=dtR;
-  if(scena==='gioco'&&tgt&&!band){idleT+=dtR;}
+  if(scena==='gioco'&&tgt&&!band&&!scelta){idleT+=dtR;}
   for(let i=tws.length-1;i>=0;i--){const w=tws[i];w.t+=dt;const p=Math.min(1,w.t/w.d);w.f(p);if(p>=1){tws.splice(i,1);w.ok();}}
   if(regalo&&regalo.click)regalo.t+=dtR;lampoFila=Math.max(0,lampoFila-dtR*2.5);
   for(const c of fatte)if(c.dono>0)c.dono-=dtR;if(cadute){cadute.t+=dtR;if(cadute.t>1)cadute=null;}
@@ -444,7 +490,9 @@ function zone(){
     if(tgt&&!band)for(let r=0;r<4;r++)h.push({k:'cella',cx:tgt[0],cy:tgt[1],x:cellaX(tgt[0]),y:cellaY(tgt[1]),w:CS,h:CS});
     if(tgt&&!band)for(let k=0;k<6;k++){const rx=1+((k*5+idx*3)%16),ry=1+((k*7+idx)%16);h.push({k:'cella',cx:rx,cy:ry,x:cellaX(rx),y:cellaY(ry),w:CS,h:CS});}
     h.push({k:'ripeti',x:740,y:62,w:520,h:150});
-    if(regalo&&regalo.click)h.push({k:'regalo',x:REG.x-110,y:REG.y-110,w:220,h:220});}
+    if(regalo&&regalo.click)h.push({k:'regalo',x:REG.x-110,y:REG.y-110,w:220,h:220});
+    if(puoIndovinare())h.push({k:'indovina',...IND});
+    if(scelta){h.length=0;scelta.carte.forEach((n,i)=>h.push({k:'carta',nome:n,...cartaZ(i)}));h.push({k:'torna',...TORNA});}}
   else if(scena==='fine'&&fin&&fin.btn){h.push({k:'ripartire',x:1072,y:8,w:56,h:44});}
   h.push({k:'muto',x:1200,y:8,w:56,h:44});
   if(scena==='gioco'||(scena==='fine'&&fin&&fin.btn))h.push({k:'casa',x:1136,y:8,w:56,h:44});
@@ -460,6 +508,8 @@ cv.addEventListener('pointerdown',e=>{
   if(scena==='start'){if(dentro(p,{x:570,y:520,w:140,h:140}))avvia();return;}
   if(scena==='fine'){if(fin&&fin.btn){if(dentro(p,{x:1136,y:8,w:56,h:44}))location.href=MENU;else if(dentro(p,{x:1072,y:8,w:56,h:44}))location.reload();}return;}
   if(dentro(p,{x:1136,y:8,w:56,h:44})){location.href=MENU;return;}
+  if(scelta){cliccaScelta(p);return;}
+  if(puoIndovinare()&&dentro(p,IND)){apriScelta();return;}
   if(regalo){if(regalo.click&&dentro(p,{x:REG.x-110,y:REG.y-110,w:220,h:220}))regalo.click();return;}
   if(!tgt||band)return;
   if(dentro(p,{x:740,y:62,w:520,h:150})){di(FRASI.punti[idx]);return;}
