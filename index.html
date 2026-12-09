@@ -18,17 +18,15 @@ const COL={x:'#C2410C',xl:'#FDBA74',y:'#047857',yl:'#6EE7B7',rosso:'#E5372D',ros
 /* i 23 punti del pesce, da sinistra a destra: (X, Y) */
 const PESCE=[[4,9],[5,9],[6,8],[6,9],[6,10],[7,8],[7,9],[7,10],[7,11],[8,8],[8,9],[8,10],[8,11],[9,8],[9,9],[9,10],[10,9],[11,9],[12,8],[12,9],[12,10],[13,8],[13,10]];
 const NUM=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici'];
-const dettaPunto=c=>{const s=NUM[c[0]]+' a destra, '+NUM[c[1]]+' in su.';return s[0].toUpperCase()+s.slice(1);};
+const dettaPunto=c=>{const s=NUM[c[0]]+' sulla X, '+NUM[c[1]]+' sulla Y.';return s[0].toUpperCase()+s.slice(1);};
 const FRASI={
- intro:'Aiuta il pasticcione a dipingere il pesce!',
- xPoco:['Troppo a sinistra! Vai a destra!','Più a destra, pasticcione!'],
- xTanto:['Troppo a destra! Vai a sinistra!','Più a sinistra, pasticcione!'],
- yPoco:['Bene la X! Ora più in su!','Bene la X! Sali più su!'],
- yTanto:['Bene la X! Ora più in giù!','Bene la X! Scendi più giù!'],
+ intro:'Aiuta il pasticcione! Indovina cosa disegniamo.',
+ suggX:['Non è lì! Il quattro sta sulla X.','Non è lì! Il cinque sta sulla X.','Non è lì! Il sei sta sulla X.','Non è lì! Il sette sta sulla X.','Non è lì! Il otto sta sulla X.','Non è lì! Il nove sta sulla X.','Non è lì! Il dieci sta sulla X.','Non è lì! Il undici sta sulla X.','Non è lì! Il dodici sta sulla X.','Non è lì! Il tredici sta sulla X.'],
+ suggY:['Bene la X! Il nove sta sulla Y.','Bene la X! Il otto sta sulla Y.','Bene la X! Il dieci sta sulla Y.','Bene la X! Il undici sta sulla Y.'],
  reazioni:['Che pasticcione!','Ops! Che inciampo!','Splash! Che pasticcio!','Ahi, che botta!'],
  sveglia:'Il pesce si sveglia!',
  fortissimo:'Che pesce fortissimo!',
- spiega:['La X scivola di lato, wheee!','La Y vola su, su, su!','Insieme trovano ogni quadretto!','Hai dipinto un pesce con i numeri!'],
+ spiega:['La X scivola via, wheee!','La Y salta, hop, hop!','Insieme trovano ogni quadretto!','Hai dipinto un pesce con i numeri!'],
  bravo:'Bravissimo!',
  punti:PESCE.map(dettaPunto)
 };
@@ -268,10 +266,11 @@ let clicco=null;
 function aspettaClic(c){return new Promise(ok=>{clicco=(x,y)=>{if(x===c[0]&&y===c[1]){clicco=null;ok();}else sbaglia(x,y,c);};});}
 function sbaglia(x,y,c){
   idleT=Math.min(idleT,10);errore={x,y,t:0};evidenzia={x,y};suono('boing',.7);
-  const f=x!==c[0]?(x<c[0]?FRASI.xPoco:FRASI.xTanto):(y<c[1]?FRASI.yPoco:FRASI.yTanto);
+  const xs=[...new Set(PESCE.map(q=>q[0]))],ys=[...new Set(PESCE.map(q=>q[1]))];
+  const fr=x!==c[0]?FRASI.suggX[xs.indexOf(c[0])]:FRASI.suggY[ys.indexOf(c[1])];
   const vx=x!==c[0]?Math.sign(c[0]-x):0,vy=x!==c[0]?0:-Math.sign(c[1]-y);
   freccia={x:c[0],y:c[1],vx,vy,t:0};const mia=freccia;
-  const k=((sbaglia.n=(sbaglia.n||0)+1)%2);di(f[k]);
+  di(fr);
   setTimeout(()=>{errore=null;evidenzia=null;if(freccia===mia)freccia=null;},2800);}
 async function turno(i){
   tgt=PESCE[i];ultT=tgt;idleT=0;att=SPEC[i];attT=0;
@@ -348,8 +347,7 @@ function ciclo(t){
 function disegnaInizio(){
   g.drawImage(GC,0,0);
   g.fillStyle='rgba(244,245,228,.72)';g.fillRect(0,0,W,H);
-  /* il pesce di pixel in grigio: quello che si dovrà dipingere */
-  for(const c of PESCE){rr(cellaX(c[0])+2,cellaY(c[1])+2,CS-4,CS-4,5,'#C8CBB6','#A7AB94',2);}
+  g.textAlign='center';g.textBaseline='middle';g.font='900 280px system-ui, sans-serif';g.fillStyle='#C8CBB6';g.fillText('?',OX+8*CS,OY-8*CS);
   const o={x:900,y:470+Math.sin(luceT*3)*3,dir:-1,s:2.6,run:0,moving:false,bucket:true};omino(SPEC[0],o);
   /* grande pulsante da premere: luce leggera, dopo 20 secondi luce forte */
   const forte=luceT>20,k=.5+.5*Math.sin(luceT*(forte?7:3.2));
