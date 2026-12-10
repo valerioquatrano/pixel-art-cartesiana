@@ -497,7 +497,7 @@ async function finale(){
   await di(FRASI.fortissimo);
   suono('aquila',1);tween(.7,p=>{fin.scossa=1-p;});await pausa(.8);
   for(let i=0;i<FRASI.spiega.length;i++){fin.fr=i===0?1:i===1?2:0;await di(FRASI.spiega[i]);}
-  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();if(ultimoLivello())await di(FRASI.finito);fin.tb=luceT;fin.btn=true;}
+  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();if(ultimoLivello()){try{localStorage.setItem('pixelart-finita','1')}catch(e){};await di(FRASI.finito)}fin.tb=luceT;fin.btn=true;}
 async function partita(){
   scena='gioco';
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
