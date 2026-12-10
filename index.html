@@ -60,7 +60,7 @@ const FRASI={
  reazioni:['Che pasticcione!','Ops! Che inciampo!','Splash! Che pasticcio!','Ahi, che botta!'],
  spiega:['La X scivola via, wheee!','La Y salta, hop, hop!','Insieme trovano ogni quadretto!'],
  bravo:'Bravissimo!',
- capito:'Hai capito cosa è? Premi qui!',
+ capito:"Se hai capito cos'è il disegno, premi qui!",
  hoCapito:'Ho capito!',
  quale:'Che cosa è? Clicca quello giusto!',
  nonLui:'Non è questo! Continuiamo a disegnare.',
@@ -388,6 +388,8 @@ const puoIndovinare=()=>scena==='gioco'&&!scelta&&!regalo&&!!tgt&&!band&&!!clicc
 function pulsanteIndovina(){if(!puoIndovinare())return;
   if(!annunciato){annunciato=true;di(FRASI.capito,puoIndovinare);}
   if(cap&&cap.t===FRASI.capito){g.save();g.globalAlpha=.3+.3*Math.sin(luceT*4);rr(IND.x-9,IND.y-9,IND.w+18,IND.h+18,28,COL.giallo);g.restore();}
+  /* freccia che indica il pulsante (Valerio, 10/12/2026: «con una freccia indichi il pulsante da premere»): fucsia, mai gialla né rossa sopra il giallo */
+  {const b=Math.abs(Math.sin(luceT*4))*14,x=IND.x+65,y=IND.y+IND.h+10+b;poly([[x,y],[x+32,y+38],[x+14,y+38],[x+14,y+88],[x-14,y+88],[x-14,y+38],[x-32,y+38]],'#CC1BA8',COL.scuro,4);}
   rr(IND.x,IND.y,IND.w,IND.h,22,COL.giallo,COL.scuro,5);
   const x=IND.x+65,y=IND.y+46;circ(x,y,24,'#fff',COL.scuro,4);rr(x-11,y+20,22,18,4,'#9CA3AF',COL.scuro,3);
   for(const a of [-2.6,-1.57,-.54])linea(x+Math.cos(a)*30,y+Math.sin(a)*30,x+Math.cos(a)*40,y+Math.sin(a)*40,COL.scuro,4);
