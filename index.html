@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="it"><head><meta charset="utf-8"><script src="/giochi-junior/ej.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel Art cartesiana</title>
 <style>
 html,body{margin:0;height:100%;background:#2C2C2C;overflow:hidden;touch-action:manipulation}
@@ -70,8 +70,7 @@ FRASI.suggX=NUM.slice(1).map(n=>'Non è lì! '+articolo(n)+n+' sta sulla X.');
 FRASI.suggY=NUM.slice(1).map(n=>'Bene la X! '+articolo(n)+n+' sta sulla Y.');
 const ultimoLivello=()=>figI===FIGURE.length-1;
 function carica(i){figI=i;FIG=FIGURE[i];PESCE=FIG.celle;OCCHI=FIG.occhi;SCURE=FIG.scure;INTERNO=dentroDi(PESCE,FIG.buchi);
-  FRASI.sveglia=FIG.sveglia;FRASI.fortissimo=FIG.fortissimo;FRASI.indovinato=FIG.indovinato;FRASI.spiega[3]=FIG.dipinto;FRASI.punti=PESCE.map(dettaPunto);
-  FRASI.livello='Livello '+NUM[i+1]+' di '+NUM[FIGURE.length]+'!';}
+  FRASI.sveglia=FIG.sveglia;FRASI.fortissimo=FIG.fortissimo;FRASI.indovinato=FIG.indovinato;FRASI.spiega[3]=FIG.dipinto;FRASI.punti=PESCE.map(dettaPunto);}
 carica(0);
 /* FINE-FRASI */
 /* ---------- personaggi: 23 omini diversi, uno per casella (nessun animale) ---------- */
@@ -502,7 +501,7 @@ async function finale(){
 async function partita(){
   scena='gioco';
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
-  await di(FRASI.intro);await di(FRASI.regola);await di(FRASI.livello);
+  await di(FRASI.intro);await di(FRASI.regola);
   while(fatto.size<PESCE.length){idx=prossima();await turno(idx);}
   await finale();}
 /* ---------- avvio ---------- */
