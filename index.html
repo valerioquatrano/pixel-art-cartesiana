@@ -179,7 +179,7 @@ function hat(sp,x,y){const S=COL.scuro,c=sp.hc;
    case'cilindro':rr(-15,-87,30,5,2,c,S,2.5);rr(-9,-108,18,22,2,c,S,2.5);rr(-9,-94,18,5,0,'#DC2626');break;}}
 /* ---------- audio: tutto passa da qui, il tasto muto silenzia musica, voci ed effetti ---------- */
 let tieni=false,muto=false,VOCI={},voce=null,musica=null,avviato=false;
-const SU={clic:['clic.mp3'],bene:['bene.mp3'],boing:['boing.mp3'],corsa:['corsa.mp3'],slip:['slip1.mp3','slip2.mp3'],splash:['splash1.mp3','splash2.mp3'],burp:['burp1.mp3','burp2.mp3','burp3.mp3'],stelle:['stelle.mp3'],salto:['salto.mp3'],sveglia:['sveglia.mp3'],regalo:['regalo.mp3'],apri:['apri.mp3'],aereo:['aereo.mp3'],elicottero:['elicottero.mp3'],furgoncino:['furgoncino.mp3'],spider:['spider.mp3'],mongolfiera:['mongolfiera.mp3'],razzo:['razzo.mp3'],disco:['disco.mp3'],trattore:['trattore.mp3'],tartaruga:['tartaruga.mp3'],orso:['orso.mp3'],canguro:['canguro.mp3'],elefante:['elefante.mp3'],giraffa:['giraffa.mp3'],scimmia:['scimmia.mp3'],rana:['rana.mp3'],coniglio:['coniglio.mp3'],mucca:['mucca.mp3'],gatto:['gatto.mp3'],cane:['cane.mp3'],dinosauro:['dinosauro.mp3'],occhiali:['occhiali.mp3'],aquila:['aquila.mp3']};
+const SU={clic:['clic.mp3'],bene:['bene.mp3'],boing:['boing.mp3'],corsa:['corsa.mp3'],slip:['slip1.mp3','slip2.mp3'],splash:['splash1.mp3','splash2.mp3'],burp:['burp1.mp3','burp2.mp3','burp3.mp3'],stelle:['stelle.mp3'],salto:['salto.mp3'],sveglia:['sveglia.mp3'],regalo:['regalo.mp3'],apri:['apri.mp3'],aereo:['aereo.mp3'],elicottero:['elicottero.mp3'],furgoncino:['furgoncino.mp3'],spider:['spider.mp3'],mongolfiera:['mongolfiera.mp3'],cavalleria:['cavalleria.mp3'],carroarmato:['carroarmato.mp3'],catapulta:['catapulta.mp3'],scarpa:['scarpa.mp3'],razzo:['razzo.mp3'],disco:['disco.mp3'],trattore:['trattore.mp3'],tartaruga:['tartaruga.mp3'],orso:['orso.mp3'],canguro:['canguro.mp3'],elefante:['elefante.mp3'],giraffa:['giraffa.mp3'],scimmia:['scimmia.mp3'],rana:['rana.mp3'],coniglio:['coniglio.mp3'],mucca:['mucca.mp3'],gatto:['gatto.mp3'],cane:['cane.mp3'],dinosauro:['dinosauro.mp3'],occhiali:['occhiali.mp3'],aquila:['aquila.mp3']};
 const ultimo={};
 function suono(n,vol){if(muto||!avviato)return;const l=SU[n];let i=Math.floor(Math.random()*l.length);if(l.length>1&&i===ultimo[n])i=(i+1)%l.length;ultimo[n]=i;
   try{const a=new Audio('suoni/'+l[i]);a.volume=vol||.8;a.play().catch(()=>{});}catch(e){}}
@@ -458,7 +458,7 @@ async function schizzo(c){const gx=cx(c[0]);if(B)B.on=false;suono('splash',1);sp
 /* un giro di consegne: una nuova e un omino, a turno, mescolati a ogni partita */
 const mescola=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;};
 let V=null,giro=null,passo=0;
-function chi(){if(!giro){const nuovi=mescola(NOMI_PORTATORI),omini=mescola(SPEC);giro=[];for(let i=0;i<Math.max(nuovi.length,omini.length);i++){if(i<nuovi.length)giro.push(nuovi[i]);if(i<omini.length)giro.push(omini[i]);}}
+function chi(){if(!giro){const ultimi=['cavalleria','carroarmato','catapulta','scarpa'],nuovi=[...mescola(ultimi),...mescola(NOMI_PORTATORI.filter(n=>!ultimi.includes(n)))],omini=mescola(SPEC);giro=[];for(let i=0;i<Math.max(nuovi.length,omini.length);i++){if(i<nuovi.length)giro.push(nuovi[i]);if(i<omini.length)giro.push(omini[i]);}}
   return giro[passo++%giro.length];}
 async function anima(c,sp){
   tgt=null;freccia=null;const gx=cx(c[0]),gy0=OY-(c[1]-1)*CS-3;
