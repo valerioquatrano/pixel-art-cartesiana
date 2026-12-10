@@ -16,34 +16,55 @@ const MENU='https://valerioquatrano.github.io/giochi-junior/';
 const W=1280,H=720,CS=38,OX=96,OY=668;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const COL={x:'#C2410C',xl:'#FDBA74',y:'#047857',yl:'#6EE7B7',rosso:'#E5372D',rossoS:'#B91C1C',scuro:'#2C2C2C',giallo:'#FFC300',carta:'#F4F5E4',bianco:'#FFFFFF'};
-/* il pesce di profilo: contorno chiuso, coda a triangolo, occhio e bocca (Valerio, 9/12/2026: la figura si deve riconoscere subito). (X, Y) */
-const PESCE=[[5,13],[6,13],[7,13],[8,13],[4,12],[9,12],[3,11],[10,11],[14,11],[15,11],[2,10],[11,10],[13,10],[15,10],[5,10],
- [2,9],[12,9],[15,9],[2,8],[3,8],[4,8],[12,8],[15,8],[2,7],[11,7],[13,7],[15,7],[3,6],[10,6],[14,6],[15,6],[4,5],[9,5],[5,4],[6,4],[7,4],[8,4]];
-const OCCHIO=[5,10], SCURE=['5,10','3,8','4,8'];   // occhio e bocca si colorano di scuro
-/* il dentro del pesce (si riempie di arancione alla fine): tutto ciò che da fuori non si raggiunge */
-const INTERNO=(()=>{const pieno=new Set(PESCE.map(c=>c.join())),fuori=new Set(),coda=[[0,0]];while(coda.length){const [x,y]=coda.pop(),k=x+','+y;if(x<0||y<0||x>17||y>17||fuori.has(k)||pieno.has(k))continue;fuori.add(k);coda.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
-  const r=[];for(let x=1;x<=16;x++)for(let y=1;y<=16;y++)if(!pieno.has(x+','+y)&&!fuori.has(x+','+y))r.push([x,y]);return r;})();
+/* le figure in fila (Valerio, 10/12/2026: «una volta finito il pesce non si può andare avanti, devi metterne altri»). Celle (X, Y); disegni di Anna Maria (EIN-2260, EIN-2288). */
+const FIGURE=[
+ {n:'pesce',occhi:[[5,10]],dentro:'#FB923C',scure:['5,10','3,8','4,8'],
+  sveglia:'Il pesce si sveglia!',fortissimo:'Che pesce fortissimo!',dipinto:'Hai dipinto un pesce con i numeri!',indovinato:'Sì! Hai indovinato: è un pesce!',
+  celle:[[5,13],[6,13],[7,13],[8,13],[4,12],[9,12],[3,11],[10,11],[14,11],[15,11],[2,10],[11,10],[13,10],[15,10],[5,10],
+ [2,9],[12,9],[15,9],[2,8],[3,8],[4,8],[12,8],[15,8],[2,7],[11,7],[13,7],[15,7],[3,6],[10,6],[14,6],[15,6],[4,5],[9,5],[5,4],[6,4],[7,4],[8,4]]},
+ {n:'gatto',occhi:[[5,10],[7,10]],dentro:'#FBBF24',scure:[],
+  sveglia:'Il gatto si sveglia!',fortissimo:'Che gatto fortissimo!',dipinto:'Hai dipinto un gatto con i numeri!',indovinato:'Sì! Hai indovinato: è un gatto!',
+  celle:[[4,14],[8,14],[4,13],[5,13],[7,13],[8,13],[4,12],[6,12],[8,12],[4,11],[6,11],[8,11],[4,10],[8,10],[5,9],[7,9],[4,8],[8,8],[3,7],[9,7],[3,6],[9,6],[3,5],[10,5],[13,5],[3,4],[11,4],[13,4],[3,3],[6,3],[7,3],[8,3],[9,3],[10,3],[12,3],[13,3],[4,2],[5,2],[11,2],[12,2]]},
+ {n:'coniglio',occhi:[[5,10],[7,10]],dentro:'#F9A8D4',scure:[],
+  sveglia:'Il coniglio si sveglia!',fortissimo:'Che coniglio fortissimo!',dipinto:'Hai dipinto un coniglio con i numeri!',indovinato:'Sì! Hai indovinato: è un coniglio!',
+  celle:[[5,15],[7,15],[5,14],[7,14],[5,13],[7,13],[5,12],[7,12],[4,11],[6,11],[8,11],[4,10],[6,10],[8,10],[4,9],[8,9],[5,8],[7,8],[4,7],[8,7],[3,6],[9,6],[3,5],[10,5],[12,5],[3,4],[10,4],[11,4],[3,3],[6,3],[7,3],[9,3],[4,2],[5,2],[8,2],[9,2]]},
+ {n:'razzo',occhi:[[7,12],[10,12]],dentro:'#93C5FD',scure:[],
+  sveglia:'Il razzo si sveglia!',fortissimo:'Che razzo fortissimo!',dipinto:'Hai dipinto un razzo con i numeri!',indovinato:'Sì! Hai indovinato: è un razzo!',
+  celle:[[8,15],[9,15],[7,14],[10,14],[6,13],[11,13],[6,12],[11,12],[6,11],[8,11],[9,11],[11,11],[6,10],[11,10],[6,9],[11,9],[5,8],[6,8],[11,8],[12,8],[4,7],[6,7],[11,7],[13,7],[4,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[13,6],[4,5],[5,5],[8,5],[9,5],[12,5],[13,5],[8,4],[9,4]]},
+ {n:'elefante',occhi:[[7,10],[10,10]],dentro:'#C4B5FD',scure:[],
+  sveglia:"L'elefante si sveglia!",fortissimo:'Che elefante fortissimo!',dipinto:'Hai dipinto un elefante con i numeri!',indovinato:'Sì! Hai indovinato: è un elefante!',
+  celle:[[5,12],[6,12],[7,12],[8,12],[9,12],[10,12],[4,11],[11,11],[3,10],[5,10],[12,10],[3,9],[4,9],[12,9],[3,8],[5,8],[13,8],[3,7],[5,7],[8,7],[9,7],[13,7],[3,6],[6,6],[7,6],[10,6],[12,6],[14,6],[6,5],[7,5],[10,5],[11,5],[6,4],[7,4],[10,4],[11,4]]},
+ {n:'aereo',occhi:[[14,8]],dentro:'#67E8F9',scure:[],
+  sveglia:"L'aereo si sveglia!",fortissimo:'Che aereo fortissimo!',dipinto:'Hai dipinto un aereo con i numeri!',indovinato:'Sì! Hai indovinato: è un aereo!',
+  celle:[[3,12],[3,11],[4,11],[3,10],[5,10],[3,9],[6,9],[7,9],[8,9],[9,9],[10,9],[11,9],[12,9],[13,9],[14,9],[3,8],[15,8],[3,7],[16,7],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[15,6],[6,5],[10,5],[5,4],[6,4],[7,4],[8,4],[9,4]]}
+];
+let figI=0,FIG,PESCE,OCCHI,SCURE,INTERNO;
+/* il dentro della figura (si colora alla fine): tutto ciò che da fuori non si raggiunge */
+function dentroDi(celle){const pieno=new Set(celle.map(c=>c.join())),fuori=new Set(),coda=[[0,0]];while(coda.length){const [x,y]=coda.pop(),k=x+','+y;if(x<0||y<0||x>17||y>17||fuori.has(k)||pieno.has(k))continue;fuori.add(k);coda.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+  const r=[];for(let x=1;x<=16;x++)for(let y=1;y<=16;y++)if(!pieno.has(x+','+y)&&!fuori.has(x+','+y))r.push([x,y]);return r;}
 const NUM=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici'];
 const dettaPunto=c=>{const s=NUM[c[0]]+' sulla X, '+NUM[c[1]]+' sulla Y.';return s[0].toUpperCase()+s.slice(1);};
+const articolo=n=>n==='uno'||n==='otto'||n==='undici'?"L'":'Il ';
 const FRASI={
  intro:'Aiuta il pasticcione! Indovina cosa disegniamo.',
  regola:'Tre giusti di fila? Arriva un regalo!',
  regalo:'Un regalo per te! Clicca il regalo!',
  colora:['Il regalo colora un quadretto!','Il regalo colora due quadretti!','Il regalo colora tre quadretti!','Il regalo colora tanti quadretti!'],
- suggX:["Non è lì! Il due sta sulla X.","Non è lì! Il tre sta sulla X.","Non è lì! Il quattro sta sulla X.","Non è lì! Il cinque sta sulla X.","Non è lì! Il sei sta sulla X.","Non è lì! Il sette sta sulla X.","Non è lì! L'otto sta sulla X.","Non è lì! Il nove sta sulla X.","Non è lì! Il dieci sta sulla X.","Non è lì! L'undici sta sulla X.","Non è lì! Il dodici sta sulla X.","Non è lì! Il tredici sta sulla X.","Non è lì! Il quattordici sta sulla X.","Non è lì! Il quindici sta sulla X."],
- suggY:["Bene la X! Il quattro sta sulla Y.","Bene la X! Il cinque sta sulla Y.","Bene la X! Il sei sta sulla Y.","Bene la X! Il sette sta sulla Y.","Bene la X! L'otto sta sulla Y.","Bene la X! Il nove sta sulla Y.","Bene la X! Il dieci sta sulla Y.","Bene la X! L'undici sta sulla Y.","Bene la X! Il dodici sta sulla Y.","Bene la X! Il tredici sta sulla Y."],
  reazioni:['Che pasticcione!','Ops! Che inciampo!','Splash! Che pasticcio!','Ahi, che botta!'],
- sveglia:'Il pesce si sveglia!',
- fortissimo:'Che pesce fortissimo!',
- spiega:['La X scivola via, wheee!','La Y salta, hop, hop!','Insieme trovano ogni quadretto!','Hai dipinto un pesce con i numeri!'],
+ spiega:['La X scivola via, wheee!','La Y salta, hop, hop!','Insieme trovano ogni quadretto!'],
  bravo:'Bravissimo!',
- capito:'Hai capito che animale è? Premi qui!',
+ capito:'Hai capito cosa è? Premi qui!',
  hoCapito:'Ho capito!',
- quale:'Che animale è? Clicca quello giusto!',
- nonLui:'Non è lui! Continuiamo a disegnare.',
- indovinato:'Sì! Hai indovinato: è un pesce!',
- punti:PESCE.map(dettaPunto)
+ quale:'Che cosa è? Clicca quello giusto!',
+ nonLui:'Non è questo! Continuiamo a disegnare.',
 };
+/* suggerimenti: uno per numero, ognuno con la sua voce registrata */
+FRASI.suggX=NUM.slice(1).map(n=>'Non è lì! '+articolo(n)+n+' sta sulla X.');
+FRASI.suggY=NUM.slice(1).map(n=>'Bene la X! '+articolo(n)+n+' sta sulla Y.');
+function carica(i){figI=i;FIG=FIGURE[i];PESCE=FIG.celle;OCCHI=FIG.occhi;SCURE=FIG.scure;INTERNO=dentroDi(PESCE);
+  FRASI.sveglia=FIG.sveglia;FRASI.fortissimo=FIG.fortissimo;FRASI.indovinato=FIG.indovinato;FRASI.spiega[3]=FIG.dipinto;FRASI.punti=PESCE.map(dettaPunto);}
+carica(0);
+/* FINE-FRASI */
 /* ---------- personaggi: 23 omini diversi, uno per casella (nessun animale) ---------- */
 const SPEC=[
 {sk:'#F2C79B',sh:'#3B82F6',pa:'#374151',hat:'cap',hc:'#EF4444'},
@@ -265,19 +286,19 @@ function disegnaScena(){
 }
 /* ---------- il pesce che si sveglia ---------- */
 function pesceSveglio(f){
-  const cxp=OX+8*CS, cyp=OY-8*CS;   // centro del pesce nella griglia (pixel)
+  const xx=PESCE.map(c=>c[0]),yy=PESCE.map(c=>c[1]);
+  const cxp=OX+(Math.min(...xx)-1+Math.max(...xx))/2*CS, cyp=OY-(Math.min(...yy)-1+Math.max(...yy))/2*CS;   // centro della figura (pixel)
   let sc=1,dx=0,dy=0;
   const p=Math.min(1,fin.salto);
-  if(fin.salto>0){const e=ease(p);sc=tw(1,1.35,e);dx=tw(0,640-cxp,e);dy=tw(0,380-cyp,e)-Math.abs(Math.sin(fin.rim*3))*40*(p>=1?1:0)-Math.sin(p*Math.PI)*90;}
+  if(fin.salto>0){const e=ease(p);sc=tw(1,Math.min(1.35,600/((Math.max(...yy)-Math.min(...yy)+1)*CS)),e);dx=tw(0,640-cxp,e);dy=tw(0,380-cyp,e)-Math.abs(Math.sin(fin.rim*3))*40*(p>=1?1:0)-Math.sin(p*Math.PI)*90;}
   g.save();g.translate(cxp+dx,cyp+dy);g.scale(sc,sc);g.translate(-cxp,-cyp);
   if(fin.salto>0){g.save();g.globalAlpha=.25*Math.min(1,fin.salto*1.5);g.fillStyle='#fff';g.restore();}
-  {const pieno=Math.min(1,fin.salto*2);if(pieno>0){g.save();g.globalAlpha=pieno;g.fillStyle='#FB923C';for(const c of INTERNO)g.fillRect(cellaX(c[0])-1,cellaY(c[1])-1,CS+2,CS+2);g.restore();}}
-  for(const c of PESCE){let oy=0;if(c[0]>=13&&fin.salto>=1){oy=Math.sin(fin.rim*9+c[1])*3;}const scura=SCURE.includes(c.join());
+  {const pieno=Math.min(1,fin.salto*2);if(pieno>0){g.save();g.globalAlpha=pieno;g.fillStyle=FIG.dentro;for(const c of INTERNO)g.fillRect(cellaX(c[0])-1,cellaY(c[1])-1,CS+2,CS+2);g.restore();}}
+  for(const c of PESCE){let oy=0;if(FIG.n==='pesce'&&c[0]>=13&&fin.salto>=1){oy=Math.sin(fin.rim*9+c[1])*3;}const scura=SCURE.includes(c.join());
     rr(cellaX(c[0])+1,cellaY(c[1])+oy+1,CS-2,CS-2,5,scura?COL.scuro:COL.rosso,scura?'#000':COL.rossoS,2);}
-  {const ex=cellaX(OCCHIO[0]),ey=cellaY(OCCHIO[1]);
-    g.save();g.translate(ex+CS/2,ey+CS/2-2);g.scale(1,Math.max(.1,fin.eye));circ(0,0,17,'#fff',COL.scuro,3);circ(5,0,8,COL.scuro);g.restore();
-    if(fin.occ>0){const d=bounce(Math.min(1,fin.occ)),gcx=ex+18.5,gcy=ey+13-(1-d)*220;
-      g.save();g.translate(gcx,gcy);g.scale(2.1,2.1);g.translate(-22.5,-8.5);
+  {for(const o of OCCHI){g.save();g.translate(cx(o[0]),cy(o[1])-2);g.scale(1,Math.max(.1,fin.eye));circ(0,0,17,'#fff',COL.scuro,3);circ(FIG.n==='pesce'?5:2,0,8,COL.scuro);g.restore();}
+    if(fin.occ>0){const d=bounce(Math.min(1,fin.occ)),gcx=OCCHI.reduce((t,o)=>t+cx(o[0]),0)/OCCHI.length,gcy=cy(OCCHI[0][1])-6-(1-d)*220;
+      g.save();g.translate(gcx,gcy);g.scale(OCCHI.length>1?3:2.1,OCCHI.length>1?3:2.1);g.translate(OCCHI.length>1?-24.5:-22.5,-8.5);
       rr(0,0,22,17,3,'#111827');rr(27,0,22,17,3,'#111827');rr(20,3,9,4,0,'#111827');rr(3,3,7,4,0,'#6B7280');rr(30,3,7,4,0,'#6B7280');rr(-4,2,8,4,0,'#111827');g.restore();}}
   g.restore();}
 function disegnaFinale(){
@@ -288,8 +309,17 @@ function disegnaFinale(){
   if(fin.scossa>0){g.save();g.globalAlpha=Math.min(1,fin.scossa*1.4);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.restore();}
   if(fin.fr){const k=.9+.1*Math.sin(luceT*3);g.save();g.translate(205,fin.fr===1?600:520);g.scale(2*k,2*k);if(fin.fr===1)frecciaX(0,0,COL.x);else frecciaY(0,0,COL.y);g.restore();}
   if(passante){const q=passante;if(q.nome==='scimmia')linea(q.x-30*q.s,q.y-190*q.s,q.x-30*q.s-.25*(q.y-190*q.s+20),-20,'#166534',6*q.s);disegnaPortatore(q);}
-  if(fin.btn){btnCasa(1136,8,56,44,true);btnRipeti(1072,8,56,44);}
+  if(fin.btn){btnCasa(1136,8,56,44,false);btnRipeti(1072,8,56,44);btnAvanti();}
   didascalia();}
+/* grande «avanti»: l'unica cosa da fare è il disegno dopo; luce leggera, dopo 20 secondi forte */
+const AV={x:1160,y:600};
+function btnAvanti(){const forte=luceT-fin.tb>20,k=.5+.5*Math.sin(luceT*(forte?7:3.2));
+  g.save();g.globalAlpha=(forte?.35:.15)+(forte?.45:.25)*k;circ(AV.x,AV.y,(forte?96:84)+k*(forte?18:8),COL.giallo);g.restore();
+  circ(AV.x,AV.y,70,COL.giallo,COL.scuro,6);poly([[AV.x-22,AV.y-34],[AV.x-22,AV.y+34],[AV.x+36,AV.y]],COL.scuro);}
+function disegnoDopo(i){ferma();carica(i);
+  fatto.clear();fatte.length=0;chieste.length=0;scartati.length=0;serie=0;daCapire=6;annunciato=false;
+  fin=null;tieni=false;cap=null;tgt=null;ultT=null;att=null;A=null;B=null;V=null;errore=null;freccia=null;evidenzia=null;band=null;idleT=0;uscita=null;scelta=null;regalo=null;cadute=null;passante=null;
+  suono('clic',.7);partita();}
 function numeriSemplici(){g.textAlign='center';g.textBaseline='middle';g.font='800 17px system-ui, sans-serif';for(let i=0;i<=16;i++){g.fillStyle=COL.x;g.fillText(String(i),i===0?OX-18:OX+(i-.5)*CS,OY+18);if(i>0){g.fillStyle=COL.y;g.fillText(String(i),OX-19,OY-(i-.5)*CS);}}}
 /* ---------- premio ogni 3 giusti di fila: 3 quadretti, poi 6, poi 9 (Valerio, 9/12/2026: «è ancora troppo lento»); dal quarto resta 9; un errore riporta la fila a 0 ---------- */
 const quantiRegala=volta=>Math.min(volta,3)*3;
@@ -336,7 +366,7 @@ async function premio(){
   await Promise.all([detta,pausa(.6)]);
   await tween(.3,p=>{R.via=p;});regalo=null;}
 /* ---------- «Ho capito!»: il bambino prova a indovinare quando vuole, dopo i primi 6 quadretti (Valerio, 9/12/2026: «come fa?») ---------- */
-const IND={x:1138,y:356,w:130,h:130}, TORNA={x:40,y:40,w:110,h:90}, CARTE=['pesce','tartaruga','gatto','coniglio'];
+const IND={x:1138,y:356,w:130,h:130}, TORNA={x:40,y:40,w:110,h:90}, ALTRE=FIGURE.map(f=>f.n);
 let scelta=null,daCapire=6,annunciato=false,passante=null;
 const scartati=[];
 const puoIndovinare=()=>scena==='gioco'&&!scelta&&!regalo&&!!tgt&&!band&&!!clicco&&fatte.length>=daCapire;
@@ -355,10 +385,10 @@ function disegnaScelta(){if(!scelta)return;g.fillStyle='#F4F5E4';g.fillRect(0,0,
     if(n==='pesce'){g.save();g.translate(z.x+142,z.y+250);g.scale(1.6,1.6);poly([[-8,-74],[12,-98],[24,-72]],'#E5372D',COL.scuro,3);poly([[-34,-45],[-74,-76],[-74,-14]],'#FB923C',COL.scuro,3);ov(2,-45,46,32,'#FB923C');occhio(26,-54,9);linea(34,-34,48,-36,COL.scuro,3);g.restore();}
     else disegnaPortatore({nome:n,x:z.x+130,y:z.y+240,dir:1,s:1.35,secchio:false,ruote:0});});
   rr(TORNA.x,TORNA.y,TORNA.w,TORNA.h,18,'#fff',COL.scuro,4);poly([[62,85],[92,60],[92,74],[128,74],[128,96],[92,96],[92,110]],COL.scuro);}
-function apriScelta(){suono('clic',.6);scelta={carte:mescola(CARTE.filter(n=>!scartati.includes(n)))};di(FRASI.hoCapito);di(FRASI.quale,()=>!!scelta);}
+function apriScelta(){suono('clic',.6);scelta={carte:mescola([FIG.n,...mescola(ALTRE.filter(n=>n!==FIG.n&&!scartati.includes(n))).slice(0,3)])};di(FRASI.hoCapito);di(FRASI.quale,()=>!!scelta);}
 function cliccaScelta(p){if(dentro(p,TORNA)){suono('clic',.5);scelta=null;return;}
   const i=scelta.carte.findIndex((n,k)=>dentro(p,cartaZ(k)));if(i<0)return;const n=scelta.carte[i];scelta=null;
-  if(n==='pesce'){indovinato();return;}
+  if(n===FIG.n){indovinato();return;}
   scartati.push(n);daCapire=fatte.length+4;suono('boing',.7);di(FRASI.nonLui);}
 async function indovinato(){scena='riempi';clicco=null;tgt=null;ultT=null;att=null;freccia=null;errore=null;evidenzia=null;
   suono('stelle',.8);const detta=di(FRASI.indovinato);
@@ -387,8 +417,7 @@ let clicco=null;
 function aspettaClic(c){return new Promise(ok=>{clicco=(x,y)=>{if(x===c[0]&&y===c[1]){clicco=null;ok();}else sbaglia(x,y,c);};});}
 function sbaglia(x,y,c){
   if(serie%3)cadute={n:serie%3,t:0};serie=0;idleT=Math.min(idleT,10);errore={x,y,t:0};evidenzia={x,y};suono('boing',.7);
-  const xs=[...new Set(PESCE.map(q=>q[0]))].sort((a,b)=>a-b),ys=[...new Set(PESCE.map(q=>q[1]))].sort((a,b)=>a-b);
-  const fr=x!==c[0]?FRASI.suggX[xs.indexOf(c[0])]:FRASI.suggY[ys.indexOf(c[1])];
+  const fr=x!==c[0]?FRASI.suggX[c[0]-1]:FRASI.suggY[c[1]-1];
   const vx=x!==c[0]?Math.sign(c[0]-x):0,vy=x!==c[0]?0:-Math.sign(c[1]-y);
   freccia={x:c[0],y:c[1],vx,vy,t:0};const mia=freccia;
   di(fr,()=>tgt===c);
@@ -450,7 +479,7 @@ async function finale(){
   await di(FRASI.fortissimo);
   suono('aquila',1);tween(.7,p=>{fin.scossa=1-p;});await pausa(.8);
   for(let i=0;i<FRASI.spiega.length;i++){fin.fr=i===0?1:i===1?2:0;await di(FRASI.spiega[i]);}
-  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();fin.btn=true;}
+  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();fin.tb=luceT;fin.btn=true;}
 async function partita(){
   scena='gioco';
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
@@ -493,7 +522,7 @@ function zone(){
     if(regalo&&regalo.click)h.push({k:'regalo',x:REG.x-110,y:REG.y-110,w:220,h:220});
     if(puoIndovinare())h.push({k:'indovina',...IND});
     if(scelta){h.length=0;scelta.carte.forEach((n,i)=>h.push({k:'carta',nome:n,...cartaZ(i)}));h.push({k:'torna',...TORNA});}}
-  else if(scena==='fine'&&fin&&fin.btn){h.push({k:'ripartire',x:1072,y:8,w:56,h:44});}
+  else if(scena==='fine'&&fin&&fin.btn){h.push({k:'ripartire',x:1072,y:8,w:56,h:44});h.push({k:'avanti',x:AV.x-80,y:AV.y-80,w:160,h:160});}
   h.push({k:'muto',x:1200,y:8,w:56,h:44});
   if(scena==='gioco'||(scena==='fine'&&fin&&fin.btn))h.push({k:'casa',x:1136,y:8,w:56,h:44});
   PC.hit=h;
@@ -506,7 +535,7 @@ cv.addEventListener('pointerdown',e=>{
   const p=punto(e);
   if(dentro(p,{x:1200,y:8,w:56,h:44})){mutaTutto();return;}
   if(scena==='start'){if(dentro(p,{x:570,y:520,w:140,h:140}))avvia();return;}
-  if(scena==='fine'){if(fin&&fin.btn){if(dentro(p,{x:1136,y:8,w:56,h:44}))location.href=MENU;else if(dentro(p,{x:1072,y:8,w:56,h:44}))location.reload();}return;}
+  if(scena==='fine'){if(fin&&fin.btn){if(dentro(p,{x:1136,y:8,w:56,h:44}))location.href=MENU;else if(dentro(p,{x:1072,y:8,w:56,h:44}))disegnoDopo(figI);else if(dentro(p,{x:AV.x-80,y:AV.y-80,w:160,h:160}))disegnoDopo((figI+1)%FIGURE.length);}return;}
   if(dentro(p,{x:1136,y:8,w:56,h:44})){location.href=MENU;return;}
   if(scelta){cliccaScelta(p);return;}
   if(puoIndovinare()&&dentro(p,IND)){apriScelta();return;}
