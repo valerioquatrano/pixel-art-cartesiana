@@ -18,13 +18,19 @@ const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const COL={x:'#C2410C',xl:'#FDBA74',y:'#047857',yl:'#6EE7B7',rosso:'#E5372D',rossoS:'#B91C1C',scuro:'#2C2C2C',giallo:'#FFC300',carta:'#F4F5E4',bianco:'#FFFFFF'};
 /* le figure in fila (Valerio, 10/12/2026: «una volta finito il pesce non si può andare avanti, devi metterne altri»). Celle (X, Y); disegni di Anna Maria (EIN-2260, EIN-2288). */
 const FIGURE=[
+ {n:'cuore',mio:true,occhi:[[7,9],[10,9]],buchi:[],dentro:'#E5372D',scure:[],
+  sveglia:"Il cuore si sveglia!",fortissimo:'Che cuore fortissimo!',dipinto:'Hai dipinto un cuore con i numeri!',indovinato:'Sì! Hai indovinato: è un cuore!',
+  celle:[[4,9],[4,10],[4,11],[5,8],[5,12],[6,7],[6,12],[7,6],[7,11],[8,5],[8,10],[9,6],[9,11],[10,7],[10,12],[11,8],[11,12],[12,9],[12,10],[12,11]]},
  {n:'pesce',occhi:[[5,10]],dentro:'#FB923C',scure:['5,10','3,8','4,8'],
   sveglia:'Il pesce si sveglia!',fortissimo:'Che pesce fortissimo!',dipinto:'Hai dipinto un pesce con i numeri!',indovinato:'Sì! Hai indovinato: è un pesce!',
   celle:[[5,13],[6,13],[7,13],[8,13],[4,12],[9,12],[3,11],[10,11],[14,11],[15,11],[2,10],[11,10],[13,10],[15,10],[5,10],
  [2,9],[12,9],[15,9],[2,8],[3,8],[4,8],[12,8],[15,8],[2,7],[11,7],[13,7],[15,7],[3,6],[10,6],[14,6],[15,6],[4,5],[9,5],[5,4],[6,4],[7,4],[8,4]]},
- {n:'gatto',occhi:[[5,10],[7,10]],dentro:'#FBBF24',scure:[],
-  sveglia:'Il gatto si sveglia!',fortissimo:'Che gatto fortissimo!',dipinto:'Hai dipinto un gatto con i numeri!',indovinato:'Sì! Hai indovinato: è un gatto!',
-  celle:[[4,14],[8,14],[4,13],[5,13],[7,13],[8,13],[4,12],[6,12],[8,12],[4,11],[6,11],[8,11],[4,10],[8,10],[5,9],[7,9],[4,8],[8,8],[3,7],[9,7],[3,6],[9,6],[3,5],[10,5],[13,5],[3,4],[11,4],[13,4],[3,3],[6,3],[7,3],[8,3],[9,3],[10,3],[12,3],[13,3],[4,2],[5,2],[11,2],[12,2]]},
+ {n:'osso',mio:true,occhi:[[7,12],[10,12]],buchi:[],dentro:'#E5372D',scure:[],
+  sveglia:"L'osso si sveglia!",fortissimo:'Che osso fortissimo!',dipinto:'Hai dipinto un osso con i numeri!',indovinato:'Sì! Hai indovinato: è un osso!',
+  celle:[[5,3],[5,4],[5,12],[5,13],[6,2],[6,5],[6,11],[6,14],[7,2],[7,6],[7,7],[7,8],[7,9],[7,10],[7,14],[8,3],[8,13],[9,3],[9,13],[10,2],[10,6],[10,7],[10,8],[10,9],[10,10],[10,14],[11,2],[11,5],[11,11],[11,14],[12,3],[12,4],[12,12],[12,13]]},
+ {n:'gatto',mio:true,occhi:[[2,10],[4,10]],buchi:[[2,10],[4,10]],dentro:'#E5372D',scure:[],
+  sveglia:"Il gatto si sveglia!",fortissimo:'Che gatto fortissimo!',dipinto:'Hai dipinto un gatto con i numeri!',indovinato:'Sì! Hai indovinato: è un gatto!',
+  celle:[[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[1,14],[2,7],[2,9],[2,11],[2,13],[3,7],[3,10],[3,12],[4,6],[4,9],[4,11],[4,12],[5,5],[5,10],[5,13],[6,2],[6,3],[6,4],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,2],[7,8],[8,2],[8,3],[8,4],[8,8],[9,5],[9,8],[10,5],[10,8],[11,5],[11,8],[12,2],[12,3],[12,4],[12,8],[13,2],[13,8],[14,2],[14,3],[14,4],[14,5],[14,7],[14,10],[14,11],[15,6],[15,10],[16,6],[16,7],[16,8],[16,9],[16,10]]},
  {n:'coniglio',occhi:[[5,10],[7,10]],dentro:'#F9A8D4',scure:[],
   sveglia:'Il coniglio si sveglia!',fortissimo:'Che coniglio fortissimo!',dipinto:'Hai dipinto un coniglio con i numeri!',indovinato:'Sì! Hai indovinato: è un coniglio!',
   celle:[[5,15],[7,15],[5,14],[7,14],[5,13],[7,13],[5,12],[7,12],[4,11],[6,11],[8,11],[4,10],[6,10],[8,10],[4,9],[8,9],[5,8],[7,8],[4,7],[8,7],[3,6],[9,6],[3,5],[10,5],[12,5],[3,4],[10,4],[11,4],[3,3],[6,3],[7,3],[9,3],[4,2],[5,2],[8,2],[9,2]]},
@@ -34,14 +40,14 @@ const FIGURE=[
  {n:'elefante',occhi:[[7,10],[10,10]],dentro:'#C4B5FD',scure:[],
   sveglia:"L'elefante si sveglia!",fortissimo:'Che elefante fortissimo!',dipinto:'Hai dipinto un elefante con i numeri!',indovinato:'Sì! Hai indovinato: è un elefante!',
   celle:[[5,12],[6,12],[7,12],[8,12],[9,12],[10,12],[4,11],[11,11],[3,10],[5,10],[12,10],[3,9],[4,9],[12,9],[3,8],[5,8],[13,8],[3,7],[5,7],[8,7],[9,7],[13,7],[3,6],[6,6],[7,6],[10,6],[12,6],[14,6],[6,5],[7,5],[10,5],[11,5],[6,4],[7,4],[10,4],[11,4]]},
- {n:'aereo',occhi:[[14,8]],dentro:'#67E8F9',scure:[],
-  sveglia:"L'aereo si sveglia!",fortissimo:'Che aereo fortissimo!',dipinto:'Hai dipinto un aereo con i numeri!',indovinato:'Sì! Hai indovinato: è un aereo!',
-  celle:[[3,12],[3,11],[4,11],[3,10],[5,10],[3,9],[6,9],[7,9],[8,9],[9,9],[10,9],[11,9],[12,9],[13,9],[14,9],[3,8],[15,8],[3,7],[16,7],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[15,6],[6,5],[10,5],[5,4],[6,4],[7,4],[8,4],[9,4]]}
+ {n:'dinosauro',mio:true,occhi:[[12,15]],buchi:[[12,15]],dentro:'#E5372D',scure:[],
+  sveglia:"Il dinosauro si sveglia!",fortissimo:'Che dinosauro fortissimo!',dipinto:'Hai dipinto un dinosauro con i numeri!',indovinato:'Sì! Hai indovinato: è un dinosauro!',
+  celle:[[1,9],[1,10],[1,11],[2,7],[2,8],[2,10],[3,6],[3,9],[4,6],[4,8],[5,4],[5,5],[5,8],[6,1],[6,2],[6,3],[6,8],[7,1],[7,3],[7,8],[8,4],[8,9],[9,3],[9,10],[10,1],[10,2],[10,3],[10,4],[10,11],[11,1],[11,5],[11,12],[11,13],[11,14],[11,15],[12,6],[12,14],[12,16],[13,6],[13,13],[13,15],[13,16],[14,7],[14,9],[14,10],[14,11],[14,12],[14,14],[14,16],[15,8],[15,12],[15,14],[15,16],[16,7],[16,8],[16,12],[16,14],[16,15],[16,16]]}
 ];
 let figI=0,FIG,PESCE,OCCHI,SCURE,INTERNO;
 /* il dentro della figura (si colora alla fine): tutto ciò che da fuori non si raggiunge */
-function dentroDi(celle){const pieno=new Set(celle.map(c=>c.join())),fuori=new Set(),coda=[[0,0]];while(coda.length){const [x,y]=coda.pop(),k=x+','+y;if(x<0||y<0||x>17||y>17||fuori.has(k)||pieno.has(k))continue;fuori.add(k);coda.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
-  const r=[];for(let x=1;x<=16;x++)for(let y=1;y<=16;y++)if(!pieno.has(x+','+y)&&!fuori.has(x+','+y))r.push([x,y]);return r;}
+function dentroDi(celle,buchi){const pieno=new Set(celle.map(c=>c.join())),fuori=new Set(),coda=[[0,0]];while(coda.length){const [x,y]=coda.pop(),k=x+','+y;if(x<0||y<0||x>17||y>17||fuori.has(k)||pieno.has(k))continue;fuori.add(k);coda.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+  const r=[];for(let x=1;x<=16;x++)for(let y=1;y<=16;y++)if(!pieno.has(x+','+y)&&!fuori.has(x+','+y)&&!(buchi||[]).some(b=>b[0]===x&&b[1]===y))r.push([x,y]);return r;}
 const NUM=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici'];
 const dettaPunto=c=>{const s=NUM[c[0]]+' sulla X, '+NUM[c[1]]+' sulla Y.';return s[0].toUpperCase()+s.slice(1);};
 const articolo=n=>n==='uno'||n==='otto'||n==='undici'?"L'":'Il ';
@@ -63,7 +69,7 @@ const FRASI={
 FRASI.suggX=NUM.slice(1).map(n=>'Non è lì! '+articolo(n)+n+' sta sulla X.');
 FRASI.suggY=NUM.slice(1).map(n=>'Bene la X! '+articolo(n)+n+' sta sulla Y.');
 const ultimoLivello=()=>figI===FIGURE.length-1;
-function carica(i){figI=i;FIG=FIGURE[i];PESCE=FIG.celle;OCCHI=FIG.occhi;SCURE=FIG.scure;INTERNO=dentroDi(PESCE);
+function carica(i){figI=i;FIG=FIGURE[i];PESCE=FIG.celle;OCCHI=FIG.occhi;SCURE=FIG.scure;INTERNO=dentroDi(PESCE,FIG.buchi);
   FRASI.sveglia=FIG.sveglia;FRASI.fortissimo=FIG.fortissimo;FRASI.indovinato=FIG.indovinato;FRASI.spiega[3]=FIG.dipinto;FRASI.punti=PESCE.map(dettaPunto);
   FRASI.livello='Livello '+NUM[i+1]+' di '+NUM[FIGURE.length]+'!';}
 carica(0);
@@ -324,8 +330,8 @@ function disegnoDopo(i){ferma();carica(i);
   fin=null;tieni=false;cap=null;tgt=null;ultT=null;att=null;A=null;B=null;V=null;errore=null;freccia=null;evidenzia=null;band=null;idleT=0;uscita=null;scelta=null;regalo=null;cadute=null;passante=null;
   suono('clic',.7);partita();}
 /* livelli (Valerio, 10/12/2026: «devi dire quanti disegni ci stanno… deve sapere a che livello sta»): un riquadro per disegno, fatto = verde con la spunta, adesso = giallo grande */
-function livelli(){const n=FIGURE.length,passo=52,x0=786;
-  for(let i=0;i<n;i++){const x=x0+i*passo,y=32,fatto_=i<figI||(i===figI&&scena==='fine'),ora=i===figI&&!fatto_,l=ora?50:40;
+function livelli(){const n=FIGURE.length,passo=39,x0=782;
+  for(let i=0;i<n;i++){const x=x0+i*passo,y=32,fatto_=i<figI||(i===figI&&scena==='fine'),ora=i===figI&&!fatto_,l=ora?42:34;
     rr(x-l/2,y-l/2,l,l,10,fatto_?COL.y:ora?COL.giallo:COL.bianco,COL.scuro,ora?4:2.5);
     if(fatto_){linea(x-10,y+1,x-3,y+9,'#fff',5);linea(x-3,y+9,x+11,y-8,'#fff',5);}
     else{g.textAlign='center';g.textBaseline='middle';g.font='900 '+(ora?30:22)+'px system-ui, sans-serif';g.fillStyle=COL.scuro;g.fillText(String(i+1),x,y+2);}}}
@@ -392,6 +398,8 @@ function disegnaScelta(){if(!scelta)return;g.fillStyle='#F4F5E4';g.fillRect(0,0,
   for(const c of fatte)rr(544+(c.x-1)*12,34+(16-c.y)*12,11,11,2,SCURE.includes(c.x+','+c.y)?COL.scuro:COL.rosso);
   scelta.carte.forEach((n,i)=>{const z=cartaZ(i);rr(z.x,z.y,z.w,z.h,24,'#fff',COL.scuro,5);
     if(n==='pesce'){g.save();g.translate(z.x+142,z.y+250);g.scale(1.6,1.6);poly([[-8,-74],[12,-98],[24,-72]],'#E5372D',COL.scuro,3);poly([[-34,-45],[-74,-76],[-74,-14]],'#FB923C',COL.scuro,3);ov(2,-45,46,32,'#FB923C');occhio(26,-54,9);linea(34,-34,48,-36,COL.scuro,3);g.restore();}
+    else if(n==='cuore'){g.save();g.translate(z.x+130,z.y+140);g.beginPath();g.moveTo(0,80);g.bezierCurveTo(-130,-5,-85,-105,0,-45);g.bezierCurveTo(85,-105,130,-5,0,80);g.fillStyle='#E5372D';g.fill();g.lineWidth=5;g.strokeStyle=COL.scuro;g.stroke();g.restore();}
+    else if(n==='osso'){g.save();g.translate(z.x+130,z.y+140);g.rotate(-.6);const o=(m,c)=>{for(const x of[-65,65])for(const y of[-22,22])circ(x,y,28+m,c);rr(-65,-20-m,130,40+2*m,6,c);};o(5,COL.scuro);o(0,'#FFF7E6');g.restore();}
     else disegnaPortatore({nome:n,x:z.x+130,y:z.y+240,dir:1,s:1.35,secchio:false,ruote:0});});
   rr(TORNA.x,TORNA.y,TORNA.w,TORNA.h,18,'#fff',COL.scuro,4);poly([[62,85],[92,60],[92,74],[128,74],[128,96],[92,96],[92,110]],COL.scuro);}
 function apriScelta(){suono('clic',.6);scelta={carte:mescola([FIG.n,...mescola(ALTRE.filter(n=>n!==FIG.n&&!scartati.includes(n))).slice(0,3)])};di(FRASI.hoCapito);di(FRASI.quale,()=>!!scelta);}
