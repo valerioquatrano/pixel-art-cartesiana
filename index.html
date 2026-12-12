@@ -190,12 +190,10 @@ fetch('voci/indice.json').then(r=>r.json()).then(j=>{VOCI=j;}).catch(()=>{});
 let cap=null,gen=0;
 /* le frasi si mettono in fila: nessuna taglia quella che sta parlando (Valerio, 9/12/2026: «interrompi le parole, interrompi le frasi»).
    serve(): la frase in attesa si salta se nel frattempo non serve più. ferma() è solo per il tasto muto e la pagina nascosta. */
-let coda=Promise.resolve(),chiudi=null,attuale=Promise.resolve();const inCoda=new Map();
-/* si cambia scena: le frasi in attesa cadono, quella che sta parlando finisce (nessuna frase tagliata) */
-function smetti(){gen++;inCoda.clear();coda=attuale;}
+let coda=Promise.resolve(),chiudi=null;const inCoda=new Map();
 function ferma(){gen++;coda=Promise.resolve();inCoda.clear();if(voce){try{voce.pause();}catch(e){}voce=null;}if(chiudi)chiudi();}
 function di(t,serve){const gia=inCoda.get(t);if(gia)return gia;const mio=gen;
-  const p=coda.then(()=>mio===gen&&(!serve||serve())?(attuale=parla(t)):null).then(()=>{if(inCoda.get(t)===p)inCoda.delete(t);});
+  const p=coda.then(()=>mio===gen&&(!serve||serve())?parla(t):null).then(()=>{if(inCoda.get(t)===p)inCoda.delete(t);});
   inCoda.set(t,p);coda=p;return p;}
 function parla(t){const mia=cap={t,righe:spezza(t)};
   const durata=Math.max(1400,t.length*62);
@@ -260,7 +258,7 @@ function pannello(){
     void pul;}}
 function progresso(){const px=740,py=224,n=PESCE.length,passo=520/n;for(let i=0;i<n;i++){const fa=i<fatte.length;rr(px+i*passo,py,passo-2.5,19,3,fa?COL.rosso:'#fff',fa?COL.rossoS:'#B9BDA6',1.5);}
   if(tgt&&fatte.length<n)rr(px+fatte.length*passo-3,py-3,passo+3.5,25,5,null,COL.giallo,3);}
-function didascalia(){if(!cap)return;const L=cap.righe;g.textAlign='center';g.textBaseline='middle';const h=18+L.length*38;const y=(scena==='fine'?470:700)-h,x0=scena==='fine'?750:786;rr(x0,y,486,h,18,'#fff',COL.scuro,3.5);g.font='800 30px system-ui, sans-serif';g.fillStyle=COL.scuro;L.forEach((r,i)=>g.fillText(r,x0+243,y+9+19+i*38+3));}
+function didascalia(){if(!cap)return;const L=cap.righe;g.textAlign='center';g.textBaseline='middle';const h=18+L.length*38;const y=700-h;rr(786,y,486,h,18,'#fff',COL.scuro,3.5);g.font='800 30px system-ui, sans-serif';g.fillStyle=COL.scuro;L.forEach((r,i)=>g.fillText(r,1029,y+9+19+i*38+3));}
 function bande(){
   if(band){g.save();g.globalAlpha=.30*band.a;g.fillStyle=COL.x;g.fillRect(cellaX(band.x),OY-16*CS,CS,16*CS);g.fillStyle=COL.y;g.fillRect(OX,cellaY(band.y),16*CS,CS);g.restore();
     g.save();g.globalAlpha=band.a;rr(cellaX(band.x)+1,cellaY(band.y)+1,CS-2,CS-2,6,null,COL.scuro,3);g.restore();}
@@ -283,7 +281,7 @@ function disegnaScena(){
   for(let i=0;i<fatte.length;i++){const c=fatte[i];disegnaCella(c.x,c.y,c.sc);}
   bande();
   for(const c of fatte)if(c.dono>0)donata(c);
-  if(att&&!A&&scena==='gioco'&&!fin){const k=Math.sin(attT*3)*3,kp=Math.min(1,.05+attT*3);if(typeof att==='string')disegnaPortatore({nome:att,x:1000,y:540+k,dir:-1,s:1.5*kp,secchio:true,ruote:0});else omino(att,{x:1000,y:560+k,dir:-1,s:1.9*kp,run:0,moving:false,bucket:true});}
+  if(att&&!A&&scena==='gioco'&&!fin){const k=Math.sin(attT*3)*3;if(typeof att==='string')disegnaPortatore({nome:att,x:1000,y:540+k,dir:-1,s:1.5,secchio:true,ruote:0});else omino(att,{x:1000,y:560+k,dir:-1,s:1.9,run:0,moving:false,bucket:true});}
   if(spl){g.save();g.translate(spl.x,spl.y);g.scale(spl.sc,spl.sc);g.globalAlpha=spl.a;const sp=[[0,-26],[8,-8],[26,-14],[14,2],[28,10],[10,12],[14,28],[0,16],[-12,26],[-10,10],[-28,12],[-14,0],[-26,-14],[-8,-8]];poly(sp,null,'#fff',9);poly(sp,COL.rosso,COL.scuro,3);g.restore();}
   /* chi consegna sta davanti ai riquadri: mai tagliato (revisore, 9/12/2026) */
   numeri();if(!((V||A)&&!tgt))pannello();progresso();fila();pulsanteIndovina();
@@ -304,7 +302,7 @@ function pesceSveglio(f){
   const cxp=OX+(Math.min(...xx)-1+Math.max(...xx))/2*CS, cyp=OY-(Math.min(...yy)-1+Math.max(...yy))/2*CS;   // centro della figura (pixel)
   let sc=1,dx=0,dy=0;
   const p=Math.min(1,fin.salto);
-  if(fin.salto>0){const e=ease(p);sc=tw(1,Math.min(1.35,500/((Math.max(...yy)-Math.min(...yy)+1)*CS),560/((Math.max(...xx)-Math.min(...xx)+1)*CS)),e);dx=tw(0,OX+8*CS-cxp,e);dy=tw(0,385-cyp,e)-Math.abs(Math.sin(fin.rim*3))*40*(p>=1?1:0)-Math.sin(p*Math.PI)*90;}
+  if(fin.salto>0){const e=ease(p);sc=tw(1,Math.min(1.35,600/((Math.max(...yy)-Math.min(...yy)+1)*CS)),e);dx=tw(0,640-cxp,e);dy=tw(0,380-cyp,e)-Math.abs(Math.sin(fin.rim*3))*40*(p>=1?1:0)-Math.sin(p*Math.PI)*90;}
   g.save();g.translate(cxp+dx,cyp+dy);g.scale(sc,sc);g.translate(-cxp,-cyp);
   if(fin.salto>0){g.save();g.globalAlpha=.25*Math.min(1,fin.salto*1.5);g.fillStyle='#fff';g.restore();}
   {const pieno=Math.min(1,fin.salto*2);if(pieno>0){g.save();g.globalAlpha=pieno;g.fillStyle=FIG.dentro;for(const c of INTERNO)g.fillRect(cellaX(c[0])-1,cellaY(c[1])-1,CS+2,CS+2);g.restore();}}
@@ -330,7 +328,7 @@ const AV={x:1160,y:600};
 function btnAvanti(){const forte=luceT-fin.tb>20,k=.5+.5*Math.sin(luceT*(forte?7:3.2));
   g.save();g.globalAlpha=(forte?.35:.15)+(forte?.45:.25)*k;circ(AV.x,AV.y,(forte?96:84)+k*(forte?18:8),COL.giallo);g.restore();
   circ(AV.x,AV.y,70,COL.giallo,COL.scuro,6);poly([[AV.x-22,AV.y-34],[AV.x-22,AV.y+34],[AV.x+36,AV.y]],COL.scuro);}
-function disegnoDopo(i){smetti();carica(i);
+function disegnoDopo(i){ferma();carica(i);
   fatto.clear();fatte.length=0;chieste.length=0;scartati.length=0;serie=0;daCapire=6;annunciato=false;
   fin=null;tieni=false;cap=null;tgt=null;ultT=null;att=null;A=null;B=null;V=null;errore=null;freccia=null;evidenzia=null;band=null;idleT=0;uscita=null;scelta=null;regalo=null;cadute=null;passante=null;
   suono('clic',.7);partita();}
@@ -375,15 +373,15 @@ async function premio(){
   if(!liberi.length)return;
   const n=Math.min(quantiRegala(serie/3),liberi.length);
   for(let i=liberi.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[liberi[i],liberi[j]]=[liberi[j],liberi[i]];}
-  await uscita;att=null;ultT=null;   // il regalo arriva quando la voce ha finito
+  await uscita;await coda;att=null;ultT=null;   // il regalo arriva quando la voce ha finito
   const R=regalo={n,t:0,pop:0,aperto:0,scoppio:0,via:0,voli:[],click:null,cori:Array.from({length:56},(_,i)=>({a:Math.random()*Math.PI*2,v:80+Math.random()*180,gira:6+Math.random()*10,stella:i%7===0,col:['#CC1BA8',COL.giallo,'#2563EB',COL.rosso,'#047857','#fff'][i%6]}))};
   suono('regalo',.9);tween(.5,p=>{R.pop=p;});di(FRASI.regalo);
   await new Promise(ok=>{R.click=()=>{R.click=null;ok();};});
   suono('apri',1);tween(1.1,p=>{R.scoppio=p;});await tween(.3,p=>{R.aperto=p;});
-  di(FRASI.colora[Math.min(n,4)-1]);
+  const detta=di(FRASI.colora[Math.min(n,4)-1]);
   const scelte=liberi.slice(0,n);scelte.forEach(i=>fatto.add(i));
   await Promise.all(scelte.map((i,k)=>pausa(k*.12).then(()=>vola(R,i))));
-  await pausa(.6);
+  await Promise.all([detta,pausa(.6)]);
   await tween(.3,p=>{R.via=p;});regalo=null;}
 /* ---------- «Ho capito!»: il bambino prova a indovinare quando vuole, dopo i primi 6 quadretti (Valerio, 9/12/2026: «come fa?») ---------- */
 const IND={x:1138,y:356,w:130,h:130}, TORNA={x:40,y:40,w:110,h:90}, ALTRE=FIGURE.map(f=>f.n);
@@ -415,10 +413,10 @@ function cliccaScelta(p){if(dentro(p,TORNA)){suono('clic',.5);scelta=null;return
   if(n===FIG.n){indovinato();return;}
   scartati.push(n);daCapire=fatte.length+4;suono('boing',.7);di(FRASI.nonLui);}
 async function indovinato(){scena='riempi';clicco=null;tgt=null;ultT=null;att=null;freccia=null;errore=null;evidenzia=null;
-  suono('stelle',.8);smetti();di(FRASI.indovinato);
+  suono('stelle',.8);const detta=di(FRASI.indovinato);
   const manca=PESCE.map((_,i)=>i).filter(i=>!fatto.has(i));
   await Promise.all(manca.map((i,k)=>pausa(k*.07).then(()=>{const c=PESCE[i];fatto.add(i);fatte.push({x:c[0],y:c[1],sc:1.9});const cc=fatte[fatte.length-1];if(k%4===0)suono('splash',.35);return tween(.3,q=>{cc.sc=tw(1.9,1,q);});})));
-  await finale();}
+  await detta;await finale();}
 /* ---------- dopo «Bravissimo!» passa un animale: 10 a rotazione, il primo è la scimmia (Valerio, 9/12/2026) ---------- */
 const SFILATA=['scimmia','elefante','giraffa','canguro','orso','mucca','cane','gatto','coniglio','dinosauro'];
 async function passaAnimale(){let n=0;try{n=+localStorage.getItem('pixelart-sfilata')||0;localStorage.setItem('pixelart-sfilata',n+1);}catch(e){}
@@ -496,22 +494,16 @@ async function finale(){
   tween(.7,p=>{fin.scossa=1-p;});
   tween(1.2,p=>{fin.lampo=p;});
   pausa(.4).then(()=>tween(1.4,p=>{fin.eye=ease(p);}));
-  const f=fin,ancora=n=>()=>{if(fin!==f)return false;if(n!==undefined)f.fr=n;return true;};
-  di(FRASI.sveglia,ancora());await pausa(1.2);
+  const d1=di(FRASI.sveglia);await Promise.all([d1,pausa(1.2)]);
   suono('salto',.8);await tween(1,p=>{fin.salto=p;});fin.salto=1;fin.eye=1;
-  tween(4,p=>{f.rim=p*4;});
-  suono('occhiali',.9);tween(1.1,p=>{f.occ=p;});await pausa(1.1);fin.occ=1;
-  suono('aquila',1);tween(.7,p=>{f.scossa=1-p;});
-  /* il tasto compare subito; la spiegazione a voce continua, con le sue frecce, finché il bambino resta */
-  fin.tb=luceT;
-  if(ultimoLivello()){try{localStorage.setItem('pixelart-finita','1')}catch(e){}
-    if(window.EJ&&!premiato)pausa(45).then(()=>{f.btn=true;});else fin.btn=true;}
-  else fin.btn=true;
-  di(FRASI.fortissimo,ancora());
-  FRASI.spiega.forEach((t,i)=>di(t,ancora(i===0?1:i===1?2:0)));
-  di(FRASI.bravo,ancora(0)).then(async()=>{if(fin!==f)return;await passaAnimale();if(fin===f&&ultimoLivello())di(FRASI.finito,ancora());});}
+  tween(4,p=>{fin.rim=p*4;});
+  suono('occhiali',.9);tween(1.1,p=>{fin.occ=p;});await pausa(1.1);fin.occ=1;
+  await di(FRASI.fortissimo);
+  suono('aquila',1);tween(.7,p=>{fin.scossa=1-p;});await pausa(.8);
+  for(let i=0;i<FRASI.spiega.length;i++){fin.fr=i===0?1:i===1?2:0;await di(FRASI.spiega[i]);}
+  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();if(ultimoLivello()){try{localStorage.setItem('pixelart-finita','1')}catch(e){};await di(FRASI.finito)}fin.tb=luceT;fin.btn=true;}
 /* ---------- premiazione: Einstein imbianchino consegna il badge all'omino pittore (Valerio 12/12/2026); la chiama ej.js dopo la festa ---------- */
-let premiato=false,prem=null,badgeImg=null,badgeNome='';
+let prem=null,badgeImg=null,badgeNome='';
 const EINSTEIN={sk:'#F2C79B',sh:'#FFFFFF',pa:'#475569',hat:'einstein',face:'einstein',camice:true};
 const FRASE_PREMIO='Bravo artista! Questo badge è tuo!';
 function targa(x,y,w,rot){const h=w*96/148;g.save();g.translate(x,y);g.rotate(rot||0);
@@ -524,7 +516,7 @@ function disegnaPremio(dt){prem.t+=dt;const s=prem.t;
   g.drawImage(GC,0,0);g.fillStyle=s<5.5?'rgba(253,230,160,.93)':'rgba(186,230,253,.94)';g.fillRect(0,0,W,H);
   rr(-10,590,W+20,140,0,'#D9DCC8',COL.scuro,5);
   if(prem.passo<1&&s>2){prem.passo=1;di(FRASE_PREMIO);}
-  if(prem.passo<2&&s>5.5&&(!voce||voce.ended||voce.paused)){prem.passo=2;smetti();cap=null;suono('stelle',.8);suono('bene',.8);if(!muto){const v=voce=new Audio(prem.voce);coda=attuale=new Promise(ok=>{v.onended=ok;v.play().catch(ok);});}}
+  if(prem.passo<2&&s>5.5&&(!voce||voce.ended||voce.paused)){prem.passo=2;cap=null;suono('stelle',.8);suono('bene',.8);if(!muto){voce=new Audio(prem.voce);voce.play().catch(()=>{});}}
   if(s<5.5){
     const e=tra(s/1.4),v=tra((s-3.5)/1.5),ex=tw(1420,820,e),giu=s>1.4&&s<2?Math.sin((s-1.4)/.6*Math.PI):0;
     omino(SPEC[0],{x:270,y:590-(v>=1?Math.abs(Math.sin(s*9))*50:0),dir:1,s:3,run:0,moving:false,bucket:false});
@@ -541,13 +533,13 @@ function disegnaPremio(dt){prem.t+=dt;const s=prem.t;
     scrittaP('HAI VINTO IL BADGE!',68,64,COL.giallo);scrittaP(badgeNome,635,48,'#fff');
     if(s>9){const k=.5+.5*Math.sin(luceT*3.2),y=640;g.save();g.globalAlpha=.3+.4*k;circ(AV.x,y-20,84+k*10,COL.giallo);g.restore();circ(AV.x,y-20,66,COL.giallo,COL.scuro,6);poly([[AV.x-20,y-52],[AV.x-20,y+12],[AV.x+34,y-20]],COL.scuro);}}
   didascalia();}
-function chiudiPremio(){smetti();cap=null;const p=prem;prem=null;scena=p.scena;if(fin){fin.btn=true;fin.tb=luceT;}}
-window.PREMIAZIONE=(b,base)=>{badgeNome=b[1];badgeImg=new Image();badgeImg.onload=()=>{smetti();cap=null;premiato=true;prem={t:0,passo:0,scena:scena==='premio'?'fine':scena,voce:base+'voci/badge-pixelart.mp3'};scena='premio';suono('sveglia',.8);};
+function chiudiPremio(){ferma();cap=null;const p=prem;prem=null;scena=p.scena;}
+window.PREMIAZIONE=(b,base)=>{badgeNome=b[1];badgeImg=new Image();badgeImg.onload=()=>{ferma();cap=null;prem={t:0,passo:0,scena:scena==='premio'?'fine':scena,voce:base+'voci/badge-pixelart.mp3'};scena='premio';suono('sveglia',.8);};
   badgeImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(b[2].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="740" height="480" '));return true;};
 async function partita(){
   scena='gioco';
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
-  di(FRASI.intro);di(FRASI.regola);   // il primo punto compare subito, le voci lo seguono
+  await di(FRASI.intro);await di(FRASI.regola);
   while(fatto.size<PESCE.length){idx=prossima();await turno(idx);}
   await finale();}
 /* ---------- avvio ---------- */
