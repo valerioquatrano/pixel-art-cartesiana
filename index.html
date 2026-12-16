@@ -501,7 +501,7 @@ async function finale(){
   await di(FRASI.fortissimo);
   suono('aquila',1);tween(.7,p=>{fin.scossa=1-p;});await pausa(.8);
   for(let i=0;i<FRASI.spiega.length;i++){fin.fr=i===0?1:i===1?2:0;await di(FRASI.spiega[i]);}
-  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();if(ultimoLivello()){try{localStorage.setItem('pixelart-finita','1')}catch(e){};await di(FRASI.finito)}fin.tb=luceT;fin.btn=true;}
+  fin.fr=0;await di(FRASI.bravo);cap=null;await passaAnimale();try{if(!ultimoLivello())localStorage.setItem('pixelart-liv',figI+1)}catch(e){}if(ultimoLivello()){try{localStorage.setItem('pixelart-finita','1');localStorage.removeItem('pixelart-liv')}catch(e){};await di(FRASI.finito)}fin.tb=luceT;fin.btn=true;}
 /* ---------- premiazione: Einstein imbianchino consegna il badge all'omino pittore (Valerio 12/12/2026); la chiama ej.js dopo la festa ---------- */
 let prem=null,badgeImg=null,badgeNome='';
 const EINSTEIN={sk:'#F2C79B',sh:'#FFFFFF',pa:'#475569',hat:'einstein',face:'einstein',camice:true};
@@ -537,13 +537,13 @@ function chiudiPremio(){ferma();cap=null;const p=prem;prem=null;scena=p.scena;}
 window.PREMIAZIONE=(b,base)=>{badgeNome=b[1];badgeImg=new Image();badgeImg.onload=()=>{ferma();cap=null;prem={t:0,passo:0,scena:scena==='premio'?'fine':scena,voce:base+'voci/badge-pixelart.mp3'};scena='premio';suono('sveglia',.8);};
   badgeImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(b[2].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="740" height="480" '));return true;};
 async function partita(){
-  scena='gioco';
+  scena='gioco';try{localStorage.setItem('pixelart-liv',figI)}catch(e){}
   musica=musica||new Audio('suoni/musica.mp3');musica.loop=true;musica.volume=.22;if(!muto)musica.play().catch(()=>{});
   await di(FRASI.intro);await di(FRASI.regola);
   while(fatto.size<PESCE.length){idx=prossima();await turno(idx);}
   await finale();}
 /* ---------- avvio ---------- */
-function avvia(){if(scena!=='start')return;avviato=true;suono('clic',.7);partita();}
+function avvia(){if(scena!=='start')return;avviato=true;let s=0;try{s=+localStorage.getItem('pixelart-liv')||0}catch(e){}if(s>0&&s<FIGURE.length)disegnoDopo(s);else{suono('clic',.7);partita();}}
 /* ---------- ciclo ---------- */
 let ult=performance.now();
 function ciclo(t){
